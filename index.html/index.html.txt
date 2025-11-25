@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اصغر یونیورس | سوپر اپلیکیشن</title>
+    <style>
+        /* --- تنظیمات اصلی --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            font-family: Tahoma, sans-serif;
+            background-color: #121212;
+            color: white;
+            padding-bottom: 70px; /* جا برای منوی پایین */
+        }
+
+        /* --- منوی پایین (تب‌ها) --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; width: 100%;
+            background-color: #1e1e1e;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .nav-item.active {
+            color: #3498db; /* رنگ آبی برای تب فعال */
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 3px;
+        }
+
+        /* --- صفحات (بخش‌ها) --- */
+        .page-section {
+            display: none; /* پیش‌فرض همه مخفی */
+            padding: 20px;
+            animation: fadeIn 0.4s;
+        }
+
+        .page-section.active {
+            display: block; /* فقط بخش فعال دیده بشه */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        h2.page-title {
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-top: 0;
+            color: #3498db;
+        }
+
+        /* --- استایل بخش 1: پیام‌رسان (Chat) --- */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .msg {
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 20px;
+            max-width: 70%;
+            font-size: 0.9rem;
+        }
+
+        .msg.sent {
+            background-color: #3498db;
+            color: white;
+            align-self: flex-end; /* راست چین */
+            margin-right: auto;
+            border-bottom-right-radius: 2px;
+        }
+
+        .msg.received {
+            background-color: #333;
+            color: #ddd;
+            margin-left: auto; /* چپ چین */
+            border-bottom-left-radius: 2px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 25px;
+            border: none;
+            background: #333;
+            color: white;
+            outline: none;
+        }
+
+        .send-btn {
+            background: #3498db;
+            border: none;
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* --- استایل بخش 2: یوتیوب (Tube) --- */
+        .video-card {
+            background: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .video-thumb {
+            width: 100%;
+            height: 180px;
+            background: #333;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .play-icon { font-size: 3rem; color: rgba(255,255,255,0.8); }
+
+        .video-info { padding: 10px; }
+        .video-title { margin: 0; font-size: 1rem; }
+        .channel-name { color: #888; font-size: 0.8rem; margin-top: 5px; }
+
+        /* --- استایل بخش 3: سینما (Cinema) --- */
+        .movie-hero {
+            height: 200px;
+            background: linear-gradient(to top, #121212, transparent), url('https://image.tmdb.org/t/p/original/8rpDcsfLJypbO6vREc0547OTqH.jpg');
+            background-size: cover;
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .movie-row {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .poster {
+            min-width: 120px;
+            height: 180px;
+            background: #333;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .poster img { width: 100%; height: 100%; border-radius: 8px; object-fit: cover; }
+
+    </style>
+</head>
+<body>
+
+    <!-- بخش 1: پیام رسان -->
+    <div id="section-chat" class="page-section active">
+        <h2 class="page-title">💬 پیام‌رسان اصغر گرام</h2>
+        <div class="chat-container">
+            <div class="messages-area" id="msgBox">
+                <div class="msg received">سلام! چطوری؟</div>
+                <div class="msg received">به سوپر اپلیکیشن خوش اومدی! 👋</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="chatInput" placeholder="پیام خود را بنویسید...">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- بخش 2: یوتیوب -->
+    <div id="section-tube" class="page-section">
+        <h2 class="page-title" style="color: red;">📺 اصغر تیوب</h2>
+        
+        <!-- ویدیو 1 -->
+        <div class="video-card">
+            <div class="video-thumb" onclick="alert('پخش ویدیو شروع شد!')">
+                <span class="play-icon">▶</span>
+                <img src="https://via.placeholder.com/400x200/000/fff?text=Gameplay" style="position:absolute; width:100%; height:100%; opacity:0.5;">
+            </div>
+            <div class="video-info">
+                <h3 class="video-title">گیمپلی خفن GTA V (پارت ۱)</h3>
+                <div class="channel-name">گیمر حرفه‌ای • 15K بازدید</div>
+            </div>
+        </div>
+
+        <!-- ویدیو 2 -->
+        <div class="video-card">
+            <div class="video-thumb" onclick="alert('پخش ویدیو شروع شد!')">
+                <span class="play-icon">▶</span>
+                 <img src="https://via.placeholder.com/400x200/333/fff?text=Tutorial" style="position:absolute; width:100%; height:100%; opacity:0.5;">
+            </div>
+            <div class="video-info">
+                <h3 class="video-title">آموزش ساخت سایت در 5 دقیقه</h3>
+                <div class="channel-name">کدنویسی آسان • 2M بازدید</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- بخش 3: سینما -->
+    <div id="section-cinema" class="page-section">
+        <h2 class="page-title" style="color: gold;">🎬 اصغر سینما</h2>
+        
+        <div class="movie-hero">
+            <div>
+                <h1 style="margin:0;">آواتار 2</h1>
+                <p>راه آب | کیفیت 4K</p>
+            </div>
+        </div>
+
+        <h3>تازه ترین‌ها</h3>
+        <div class="movie-row">
+            <div class="poster"><img src="https://via.placeholder.com/120x180/444/fff?text=Movie1"></div>
+            <div class="poster"><img src="https://via.placeholder.com/120x180/555/fff?text=Movie2"></div>
+            <div class="poster"><img src="https://via.placeholder.com/120x180/666/fff?text=Movie3"></div>
+            <div class="poster"><img src="https://via.placeholder.com/120x180/777/fff?text=Movie4"></div>
+        </div>
+    </div>
+
+    <!-- منوی پایین -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('chat', this)">
+            <span class="nav-icon">💬</span>
+            <div>چت</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('tube', this)">
+            <span class="nav-icon">📺</span>
+            <div>تیوب</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('cinema', this)">
+            <span class="nav-icon">🎬</span>
+            <div>سینما</div>
+        </div>
+    </nav>
+
+    <script>
+        // --- تابع جابجایی بین تب‌ها ---
+        function switchTab(tabName, element) {
+            // 1. مخفی کردن همه بخش‌ها
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            // 2. نمایش بخش انتخاب شده
+            document.getElementById('section-' + tabName).classList.add('active');
+
+            // 3. آپدیت کردن رنگ دکمه‌های پایین
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // --- منطق پیام رسان (چت) ---
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msgBox = document.getElementById('msgBox');
+            const text = input.value;
+
+            if (text.trim() === "") return;
+
+            // ساخت پیام ارسالی (شما)
+            const myMsg = document.createElement('div');
+            myMsg.className = 'msg sent';
+            myMsg.innerText = text;
+            msgBox.appendChild(myMsg);
+
+            // خالی کردن کادر
+            input.value = "";
+            msgBox.scrollTop = msgBox.scrollHeight; // اسکرول به پایین
+
+            // شبیه سازی جواب دادن ربات بعد از 1 ثانیه
+            setTimeout(() => {
+                const replyMsg = document.createElement('div');
+                replyMsg.className = 'msg received';
+                
+                // جواب های تصادفی
+                const answers = ["چه جالب!", "واقعاً؟", "خب دیگه چه خبر؟", "من یک ربات هستم ولی حرفت رو فهمیدم!", "عالیه!"];
+                const randomAnswer = answers[Math.floor(Math.random() * answers.length)];
+                
+                replyMsg.innerText = randomAnswer;
+                msgBox.appendChild(replyMsg);
+                msgBox.scrollTop = msgBox.scrollHeight;
+            }, 1000);
+        }
+        
+        // ارسال با زدن دکمه اینتر
+        document.getElementById('chatInput').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+    </script>
+
+</body>
+</html>
